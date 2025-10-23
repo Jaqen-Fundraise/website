@@ -18,34 +18,10 @@ A decentralized fundraising platform built with Next.js, wagmi, viem, and Rainbo
 
 ## Setup
 
-1. **Install dependencies:**
+## Install dependencies:**
    ```bash
    npm install
-   ```
-
-2. **Configure environment variables:**
-   
-   Copy `.env.example` to `.env.local`:
-   ```bash
-   cp .env.example .env.local
-   ```
-
-   Get a WalletConnect Project ID from [https://cloud.walletconnect.com/](https://cloud.walletconnect.com/) and add it to `.env.local`:
-   ```
-   NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID=your_project_id_here
-   ```
-
-3. **Update contract address:**
-
-   After deploying the FundraiseVaultFactory contract to Base Sepolia, update the address in `lib/contracts.ts`:
-   ```typescript
-   export const CONTRACTS = {
-     FundraiseVaultFactory: {
-       address: '0xYourDeployedFactoryAddress' as `0x${string}`,
-       abi: FundraiseVaultFactoryABI,
-     },
-     // ...
-   }
+   npm run build
    ```
 
 ## Development
