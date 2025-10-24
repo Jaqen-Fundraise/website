@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useVaultInfo, useCollectEthFund, useCollectFund } from '@/hooks/useFundraiseVault'
 import { formatUnits, parseEther, parseUnits } from 'viem'
 
@@ -23,6 +23,20 @@ export function MyCampaignCard({ vaultAddress }: MyCampaignCardProps) {
   const isConfirming = selectedToken === 'ETH' ? isConfirmingEth : isConfirmingUsdc
   const isConfirmed = selectedToken === 'ETH' ? isConfirmedEth : isConfirmedUsdc
   const hash = selectedToken === 'ETH' ? hashEth : hashUsdc
+
+  // Refetch vault info when ETH withdrawal is confirmed
+  useEffect(() => {
+    if (isConfirmedEth) {
+      vaultInfo.refetch()
+    }
+  }, [isConfirmedEth, vaultInfo])
+
+  // Refetch vault info when USDC withdrawal is confirmed
+  useEffect(() => {
+    if (isConfirmedUsdc) {
+      vaultInfo.refetch()
+    }
+  }, [isConfirmedUsdc, vaultInfo])
 
   if (vaultInfo.isLoading) {
     return (

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useVaultInfo, useDepositEth } from '@/hooks/useFundraiseVault'
 import { formatUnits } from 'viem'
 
@@ -19,6 +19,13 @@ export function VaultCard({ vaultAddress }: VaultCardProps) {
     deposit(depositAmount)
     setDepositAmount('')
   }
+
+  // Refetch vault info when deposit is confirmed
+  useEffect(() => {
+    if (isConfirmed) {
+      vaultInfo.refetch()
+    }
+  }, [isConfirmed, vaultInfo])
 
   if (vaultInfo.isLoading) {
     return (

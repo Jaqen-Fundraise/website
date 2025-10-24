@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useVaultInfo, useDepositEth, useDepositToken, useTokenApproval } from '@/hooks/useFundraiseVault'
 import { formatUnits, parseUnits } from 'viem'
 import { TOKENS } from '@/lib/contracts'
@@ -22,7 +22,7 @@ export function VaultDetailPanel({ vaultAddress, onClose, isModal = false }: Vau
   const vaultInfo = useVaultInfo(vaultAddress!)
   const { deposit: depositEth, isPending: isPendingEth, isConfirming: isConfirmingEth, isConfirmed: isConfirmedEth, hash: hashEth } = useDepositEth(vaultAddress!)
   const { deposit: depositToken, isPending: isPendingToken, isConfirming: isConfirmingToken, isConfirmed: isConfirmedToken, hash: hashToken } = useDepositToken(vaultAddress!)
-  const { approve, allowance, isPending: isPendingApproval, isConfirming: isConfirmingApproval, hash: hashApproval } = useTokenApproval(TOKENS.USDC, vaultAddress!)
+  const { approve, allowance, refetchAllowance, isPending: isPendingApproval, isConfirming: isConfirmingApproval, isConfirmed: isConfirmedApproval, hash: hashApproval } = useTokenApproval(TOKENS.USDC, vaultAddress!)
   
   // Get ETH balance
   const { data: ethBalance } = useBalance({
@@ -44,6 +44,28 @@ export function VaultDetailPanel({ vaultAddress, onClose, isModal = false }: Vau
   const isConfirming = selectedToken === 'ETH' ? isConfirmingEth : isConfirmingToken || isConfirmingApproval
   const isConfirmed = selectedToken === 'ETH' ? isConfirmedEth : isConfirmedToken
   const hash = selectedToken === 'ETH' ? hashEth : hashToken || hashApproval
+
+  // Refetch vault info when ETH deposit is confirmed
+  useEffect(() => {
+    if (isConfirmedEth) {
+      vaultInfo.refetch()
+    }
+  }, [isConfirmedEth, vaultInfo])
+
+  // Refetch vault info and allowance when token deposit is confirmed
+  useEffect(() => {
+    if (isConfirmedToken) {
+      vaultInfo.refetch()
+      refetchAllowance()
+    }
+  }, [isConfirmedToken, vaultInfo, refetchAllowance])
+
+  // Refetch allowance when approval is confirmed
+  useEffect(() => {
+    if (isConfirmedApproval) {
+      refetchAllowance()
+    }
+  }, [isConfirmedApproval, refetchAllowance])
 
   const handleDeposit = () => {
     if (!depositAmount || !vaultAddress) return
@@ -230,15 +252,15 @@ export function VaultDetailPanel({ vaultAddress, onClose, isModal = false }: Vau
               Contribute to Campaign
             </h3>
 
-          <div className="space-y-4">
-            <div className="bg-gradient-to-br from-[#f8f9fb] to-[#f3f4f7] rounded-md p-4 border border-[#e3e8ef]">
+          <div className="space-y-4 overflow-visible">
+            <div className="bg-gradient-to-br from-[#f8f9fb] to-[#f3f4f7] rounded-md p-4 border border-[#e3e8ef] overflow-visible">
               <div className="flex items-center justify-between mb-2">
                 <label className="text-xs font-medium text-[#697586]">
                   Amount to Contribute
                 </label>
                 <span className="text-xs text-[#697586]">
                   Balance: <span className="font-semibold text-[#0b0e15]">
-                    {selectedToken === 'ETH' 
+                    {selectedToken === 'ETH'
                       ? `${parseFloat(ethBalanceFormatted).toFixed(4)} ETH`
                       : `${parseFloat(usdcBalance).toFixed(2)} USDC`
                     }
@@ -246,7 +268,7 @@ export function VaultDetailPanel({ vaultAddress, onClose, isModal = false }: Vau
                 </span>
               </div>
 
-              <div className="relative">
+              <div className="relative overflow-visible">
                 <input
                   type="number"
                   step={selectedToken === 'ETH' ? '0.001' : '0.01'}
@@ -256,10 +278,14 @@ export function VaultDetailPanel({ vaultAddress, onClose, isModal = false }: Vau
                   className="w-full px-4 py-3 pr-32 border border-[#e3e8ef] rounded-md text-base font-medium text-[#0b0e15] placeholder-[#697586] focus:border-[#573bff] focus:ring-1 focus:ring-[#573bff] focus:outline-none transition-all duration-200 bg-white [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 />
                 {/* Custom Token Dropdown */}
-                <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                <div className="absolute right-3 top-1/2 -translate-y-1/2 z-50">
                   <button
                     type="button"
-                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      setIsDropdownOpen(!isDropdownOpen)
+                    }}
                     className="flex items-center gap-2 px-3 py-2 bg-white rounded-md border border-[#e3e8ef] text-sm font-semibold text-[#0b0e15] cursor-pointer hover:border-[#573bff] focus:border-[#573bff] focus:ring-1 focus:ring-[#573bff] focus:outline-none transition-all"
                   >
                     {selectedToken === 'ETH' ? (
@@ -287,14 +313,15 @@ export function VaultDetailPanel({ vaultAddress, onClose, isModal = false }: Vau
                   {/* Dropdown Menu */}
                   {isDropdownOpen && (
                     <>
-                      <div 
-                        className="fixed inset-0 z-10" 
+                      <div
+                        className="fixed inset-0 z-[100]"
                         onClick={() => setIsDropdownOpen(false)}
                       />
-                      <div className="absolute right-0 mt-2 w-full bg-white border border-[#e3e8ef] rounded-md shadow-lg z-20 overflow-hidden">
+                      <div className="absolute right-0 mt-2 w-full bg-white border border-[#e3e8ef] rounded-md shadow-lg z-[101] overflow-hidden">
                         <button
                           type="button"
-                          onClick={() => {
+                          onClick={(e) => {
+                            e.stopPropagation()
                             setSelectedToken('ETH')
                             setIsDropdownOpen(false)
                           }}
@@ -313,7 +340,8 @@ export function VaultDetailPanel({ vaultAddress, onClose, isModal = false }: Vau
                         </button>
                         <button
                           type="button"
-                          onClick={() => {
+                          onClick={(e) => {
+                            e.stopPropagation()
                             setSelectedToken('USDC')
                             setIsDropdownOpen(false)
                           }}

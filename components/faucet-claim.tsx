@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useMintMockUSDC, useUSDCBalance } from '@/hooks/useMockUSDC'
 import { useAccount } from 'wagmi'
 import { formatUnits } from 'viem'
@@ -21,9 +21,11 @@ export function FaucetClaim() {
   }
 
   // Refetch balance when transaction is confirmed
-  if (isConfirmed) {
-    refetchBalance()
-  }
+  useEffect(() => {
+    if (isConfirmed) {
+      refetchBalance()
+    }
+  }, [isConfirmed, refetchBalance])
 
   return (
     <div className="max-w-2xl mx-auto">

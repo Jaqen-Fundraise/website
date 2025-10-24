@@ -69,6 +69,19 @@ export function useVaultInfo(vaultAddress: `0x${string}`) {
     (totalAcumulatedFunds.data as bigint || 0n) + 
     (ethToUsdcValue.data as bigint || 0n)
 
+  const refetch = () => {
+    projectName.refetch()
+    projectDesc.refetch()
+    expectedFundUsdc.refetch()
+    lackAmount.refetch()
+    totalAcumulatedEthFunds.refetch()
+    totalAcumulatedFunds.refetch()
+    totalEthFunds.refetch()
+    totalFunds.refetch()
+    usdcAddress.refetch()
+    ethToUsdcValue.refetch()
+  }
+
   return {
     projectName: projectName.data as string,
     projectDesc: projectDesc.data as string,
@@ -82,6 +95,7 @@ export function useVaultInfo(vaultAddress: `0x${string}`) {
     ethToUsdcValue: ethToUsdcValue.data as bigint,
     totalRaisedUsdc,
     isLoading: projectName.isLoading || projectDesc.isLoading || expectedFundUsdc.isLoading || totalEthFunds.isLoading || totalFunds.isLoading,
+    refetch,
   }
 }
 
@@ -212,6 +226,7 @@ export function useTokenApproval(tokenAddress: `0x${string}`, spenderAddress: `0
   return {
     approve,
     allowance: allowance.data as bigint | undefined,
+    refetchAllowance: allowance.refetch,
     hash,
     isPending,
     isConfirming,
